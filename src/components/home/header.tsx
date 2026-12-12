@@ -127,7 +127,7 @@ export function Header({ navItems, onOpenTerminal }: HeaderProps) {
         <div className="flex items-center gap-2">
           {mounted && (
             <button
-              onClick={toggleTheme}
+              onClick={(e) => toggleTheme(e.currentTarget)}
               className="flex size-10 items-center justify-center rounded-lg border border-line bg-surface text-muted hover:bg-surface-soft hover:text-accent transition-all active:translate-y-px cursor-pointer"
               title="Toggle theme"
               aria-label="Toggle theme"
