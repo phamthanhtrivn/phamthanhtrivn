@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { PortfolioIcon } from "@/components/icon";
 import { Reveal } from "@/components/reveal";
@@ -50,35 +49,17 @@ export function Hero() {
               Achievements & Background
             </h3>
             <ul className="mt-4 space-y-3 text-muted text-left inline-block w-fit lg:w-full">
-              <li className="flex items-start gap-3">
-                <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                </span>
-                <span>
-                  <strong className="text-foreground">
-                    TOEIC Certification:
-                  </strong>{" "}
-                  915 (Reading and Listening - Aug 2025)
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                </span>
-                <span>
-                  <strong className="text-foreground">Major:</strong> Software
-                  Engineering - Industrial University of Ho Chi Minh City
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                </span>
-                <span>
-                  <strong className="text-foreground">GPA:</strong> 3.46 / 4.0
-                  (Received 4 academic scholarships based on semester GPA)
-                </span>
-              </li>
+              {profile.achievements.map((item) => (
+                <li key={item.label} className="flex items-start gap-3">
+                  <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  </span>
+                  <span>
+                    <strong className="text-foreground">{item.label}</strong>{" "}
+                    {item.detail}
+                  </span>
+                </li>
+              ))}
             </ul>
           </div>
         </Reveal>
@@ -145,12 +126,12 @@ function AvatarOrb({
       <div className="absolute -inset-4 rounded-3xl bg-accent/10 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
       <div className="relative rounded-[1.75rem] border border-line bg-surface/60 p-2 shadow-xl backdrop-blur-sm">
         <Image
-          src="https://res.cloudinary.com/dcwauocnz/image/upload/v1781706758/avatar_sgqnrx.jpg"
-          alt="Pham Thanh Tri portrait avatar"
+          src="/profile.png"
+          alt="Pham Thanh Tri portrait"
           width={270}
           height={270}
           priority
-          className="relative size-60 sm:size-72 lg:size-[270px] rounded-2xl border border-line object-cover shadow-sm"
+          className="relative size-60 sm:size-72 lg:size-[270px] rounded-2xl border border-line bg-gradient-to-b from-surface-soft to-background object-cover object-top shadow-sm"
         />
       </div>
     </motion.div>

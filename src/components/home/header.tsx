@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { PortfolioIcon } from "@/components/icon";
 import { profile } from "@/lib/portfolio-data";
 import { List, X } from "@phosphor-icons/react";
@@ -16,7 +16,11 @@ export function Header({ navItems, onOpenTerminal }: HeaderProps) {
   const [activeSection, setActiveSection] = useState<string>("#home");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -41,8 +45,6 @@ export function Header({ navItems, onOpenTerminal }: HeaderProps) {
   };
 
   useEffect(() => {
-    setMounted(true);
-
     const handleScroll = () => {
       // If we've scrolled to the very bottom of the page, force the last nav item to be active
       if (
@@ -154,7 +156,7 @@ export function Header({ navItems, onOpenTerminal }: HeaderProps) {
             className="inline-flex h-10 items-center justify-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-90 active:translate-y-px dark:bg-foreground dark:text-background"
           >
             <PortfolioIcon name="github" size={18} weight="fill" />
-            <span className="hidden xs:inline ml-2">GitHub</span>
+            <span className="hidden sm:inline ml-2">GitHub</span>
           </a>
 
           {/* Mobile menu toggle */}
