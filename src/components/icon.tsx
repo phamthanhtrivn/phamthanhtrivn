@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { useTheme } from "@/components/theme-provider";
 import {
   ArrowUpRight,
   BracketsCurly,
@@ -27,6 +29,7 @@ import {
   Cloud,
   Key,
   Radio,
+  X,
 } from "@phosphor-icons/react";
 import type { IconProps } from "@phosphor-icons/react";
 
@@ -50,6 +53,7 @@ const icons = {
   email: EnvelopeSimple,
   resume: FileText,
   globe: Globe,
+  close: X,
 
   // Tech specific representations
   react: Atom,
@@ -108,32 +112,59 @@ export function getTechIconName(tech: string): IconName {
   if (t.includes("stripe")) return "stripe";
   if (t.includes("aws") || t.includes("cloud") || t.includes("vercel"))
     return "aws";
-  if (t.includes("clerk")) return "clerk";
-  if (t.includes("websocket") || t.includes("socket")) return "websocket";
+  if (t.includes("clerk") || t.includes("kong")) return "clerk";
+  if (t.includes("websocket") || t.includes("socket") || t.includes("livekit"))
+    return "websocket";
   if (t.includes("kafka")) return "kafka";
+  if (t.includes("qdrant")) return "database";
 
   return "code";
 }
 
-// Helper to map tech stack string to thesvg.org slug
-export function getTheSvgUrl(tech: string): string | null {
+const THEMED_SVG_SLUGS = new Set([
+  "mysql",
+  "prisma",
+  "github",
+  "shadcn-ui",
+  "socketdotio",
+  "clerk",
+  "mongodb",
+]);
+
+const DARK_INVERT_SLUGS = new Set(["express", "kafka", "expo", "nextjs"]);
+
+// Helper to map tech stack string to thesvg.org URL (theme-aware)
+export function getTheSvgUrl(
+  tech: string,
+  theme: "light" | "dark" = "light",
+): string | null {
   const t = tech.toLowerCase().replace(/[\s\.\-\/\(\)]/g, "");
 
   const map: Record<string, string> = {
     java: "java",
     javascript: "javascript",
     typescript: "typescript",
+    python: "python",
     springboot: "spring-boot",
+    springcloud: "spring",
     springsecurity: "spring",
     springdatajpa: "spring",
     springai: "spring",
     redis: "redis",
     kafka: "kafka",
     nodejs: "nodedotjs",
+    express: "express",
     expressjs: "express",
     nestjs: "nestjs",
+    nextjs: "nextjs",
+    react: "react",
     reactjs: "react",
+    reactnative: "react",
+    reactquery: "react-query",
     reduxtoolkit: "redux",
+    vite: "vite",
+    expo: "expo",
+    exporouter: "expo",
     tailwindcss: "tailwind-css",
     shadcnui: "shadcn-ui",
     html5: "html5",
@@ -143,21 +174,69 @@ export function getTheSvgUrl(tech: string): string | null {
     postgresql: "postgresql",
     pgvector: "postgresql",
     mongodb: "mongodb",
+    prisma: "prisma",
     docker: "docker",
     git: "git",
     github: "github",
     githubactions: "github-actions",
     awsec2: "aws",
+    awss3: "aws",
+    awssdk: "aws",
     nginx: "nginx",
     linux: "linux",
     jwt: "jwt",
     oauth2: "oauth",
     cloudinary: "cloudinary",
+    socketio: "socketdotio",
+    stripeapi: "stripe",
+    clerkauth: "clerk",
+    appwritecloud: "appwrite",
   };
 
   const slug = map[t];
-  if (slug) {
-    return `https://thesvg.org/icons/${slug}/default.svg`;
+  if (!slug) return null;
+
+  const variant = THEMED_SVG_SLUGS.has(slug) ? theme : "default";
+  return `https://thesvg.org/icons/${slug}/${variant}.svg`;
+}
+
+export function shouldInvertTechIconInDark(tech: string): boolean {
+  const t = tech.toLowerCase().replace(/[\s\.\-\/\(\)]/g, "");
+  if (t === "express" || t === "expressjs") return DARK_INVERT_SLUGS.has("express");
+  if (t === "kafka") return DARK_INVERT_SLUGS.has("kafka");
+  if (t === "expo" || t === "exporouter") return DARK_INVERT_SLUGS.has("expo");
+  if (t === "nextjs") return DARK_INVERT_SLUGS.has("nextjs");
+  return false;
+}
+
+export function TechLogo({
+  item,
+  size = 14,
+}: {
+  item: string;
+  size?: number;
+}) {
+  const { theme } = useTheme();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const svgUrl = getTheSvgUrl(item, theme);
+
+  if (svgUrl && failedUrl !== svgUrl) {
+    return (
+      <img
+        src={svgUrl}
+        alt={item}
+        width={size}
+        height={size}
+        className={shouldInvertTechIconInDark(item) ? "dark:invert" : undefined}
+        onError={() => setFailedUrl(svgUrl)}
+      />
+    );
   }
-  return null;
+  return (
+    <PortfolioIcon
+      name={getTechIconName(item)}
+      size={size}
+      className="text-accent"
+    />
+  );
 }

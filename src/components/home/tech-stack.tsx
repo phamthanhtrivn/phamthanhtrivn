@@ -1,37 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import {
-  PortfolioIcon,
-  getTechIconName,
-  getTheSvgUrl,
-} from "@/components/icon";
+import { PortfolioIcon, TechLogo } from "@/components/icon";
 import { Reveal } from "@/components/reveal";
 import { skillGroups } from "@/lib/portfolio-data";
-
-function TechLogo({ item }: { item: string }) {
-  const [error, setError] = useState(false);
-  const svgUrl = getTheSvgUrl(item);
-
-  if (svgUrl && !error) {
-    return (
-      <img
-        src={svgUrl}
-        alt={item}
-        width={14}
-        height={14}
-        onError={() => setError(true)}
-      />
-    );
-  }
-  return (
-    <PortfolioIcon
-      name={getTechIconName(item)}
-      size={14}
-      className="text-accent"
-    />
-  );
-}
 
 export function TechStack() {
   return (
