@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { PortfolioIcon, getTechIconName, getTheSvgUrl } from "./icon";
+import { PortfolioIcon, TechLogo } from "./icon";
 import type { Project } from "@/lib/portfolio-data";
 
 type CaseStudyDrawerProps = {
@@ -11,9 +11,19 @@ type CaseStudyDrawerProps = {
 };
 
 export function CaseStudyDrawer({ project, onClose }: CaseStudyDrawerProps) {
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "architecture" | "tech"
-  >("overview");
+  const [tabState, setTabState] = useState<{
+    projectName: string | null;
+    tab: "overview" | "architecture" | "tech";
+  }>({ projectName: null, tab: "overview" });
+
+  const activeTab =
+    project && tabState.projectName === project.name
+      ? tabState.tab
+      : "overview";
+
+  const setActiveTab = (tab: "overview" | "architecture" | "tech") => {
+    setTabState({ projectName: project?.name ?? null, tab });
+  };
 
   // Prevent scroll on body when open
   useEffect(() => {
@@ -29,111 +39,123 @@ export function CaseStudyDrawer({ project, onClose }: CaseStudyDrawerProps) {
 
   // Handle ESC key
   useEffect(() => {
+    if (!project) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
-
-  if (!project) return null;
+  }, [project, onClose]);
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex justify-end">
-        {/* Backdrop overlay */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm"
-        />
-
-        {/* Drawer panel */}
-        <motion.div
-          initial={{ x: "100%" }}
-          animate={{ x: 0 }}
-          exit={{ x: "100%" }}
-          transition={{ type: "spring", damping: 26, stiffness: 220 }}
-          className="relative z-10 flex h-full w-full max-w-2xl flex-col bg-surface shadow-2xl border-l border-line"
+      {project && (
+        <div
+          key={project.name}
+          className="fixed inset-0 z-50 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${project.name} case study`}
         >
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-line px-6 py-5">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="rounded-lg bg-accent/10 px-2.5 py-1 text-xs font-bold text-accent">
-                  {project.status}
-                </span>
-                <span className="rounded-lg bg-surface-soft border border-line px-2.5 py-1 text-xs font-semibold text-muted">
-                  {project.role}
-                </span>
+          {/* Backdrop overlay */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+          />
+
+          {/* Drawer panel */}
+          <motion.div
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", damping: 26, stiffness: 220 }}
+            className="relative z-10 flex h-full w-full max-w-2xl flex-col bg-surface shadow-2xl border-l border-line"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-line px-6 py-5">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-lg bg-accent/10 px-2.5 py-1 text-xs font-bold text-accent">
+                    {project.status}
+                  </span>
+                  <span className="rounded-lg bg-surface-soft border border-line px-2.5 py-1 text-xs font-semibold text-muted">
+                    {project.role}
+                  </span>
+                </div>
+                <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+                  {project.name}
+                </h2>
               </div>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
-                {project.name}
-              </h2>
-            </div>
-            <button
-              onClick={onClose}
-              className="rounded-lg p-2 text-muted hover:bg-surface-soft hover:text-foreground transition-colors cursor-pointer"
-              aria-label="Close panel"
-            >
-              <PortfolioIcon name="arrow" size={20} className="rotate-45" />
-            </button>
-          </div>
-
-          {/* Navigation Tabs */}
-          <div className="flex border-b border-line bg-surface-soft px-6">
-            <TabButton
-              active={activeTab === "overview"}
-              onClick={() => setActiveTab("overview")}
-              label="Overview"
-              icon="about"
-            />
-            <TabButton
-              active={activeTab === "architecture"}
-              onClick={() => setActiveTab("architecture")}
-              label="Architecture"
-              icon="stack"
-            />
-            <TabButton
-              active={activeTab === "tech"}
-              onClick={() => setActiveTab("tech")}
-              label="Technology"
-              icon="code"
-            />
-          </div>
-
-          {/* Scrollable Content Area */}
-          <div className="flex-1 overflow-y-auto px-6 py-6">
-            {activeTab === "overview" && <OverviewTab project={project} />}
-            {activeTab === "architecture" && (
-              <ArchitectureTab project={project} />
-            )}
-            {activeTab === "tech" && <TechTab project={project} />}
-          </div>
-
-          {/* Footer links */}
-          <div className="border-t border-line bg-surface-soft px-6 py-4 flex gap-3 justify-start">
-            {project.links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-foreground px-4 text-sm font-semibold text-white transition hover:opacity-90 dark:bg-foreground dark:text-background"
+              <button
+                onClick={onClose}
+                className="rounded-lg p-2 text-muted hover:bg-surface-soft hover:text-foreground transition-colors cursor-pointer"
+                aria-label="Close panel"
               >
-                {link.label === "Repository" ? (
-                  <PortfolioIcon name="github" size={16} weight="fill" />
-                ) : (
-                  <PortfolioIcon name="globe" size={16} weight="bold" />
-                )}
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </motion.div>
-      </div>
+                <PortfolioIcon name="close" size={20} weight="bold" />
+              </button>
+            </div>
+
+            {/* Navigation Tabs */}
+            <div className="flex border-b border-line bg-surface-soft px-6">
+              <TabButton
+                active={activeTab === "overview"}
+                onClick={() => setActiveTab("overview")}
+                label="Overview"
+                icon="about"
+              />
+              <TabButton
+                active={activeTab === "architecture"}
+                onClick={() => setActiveTab("architecture")}
+                label="Architecture"
+                icon="stack"
+              />
+              <TabButton
+                active={activeTab === "tech"}
+                onClick={() => setActiveTab("tech")}
+                label="Technology"
+                icon="code"
+              />
+            </div>
+
+            {/* Scrollable Content Area */}
+            <div className="flex-1 overflow-y-auto px-6 py-6">
+              {activeTab === "overview" && <OverviewTab project={project} />}
+              {activeTab === "architecture" && (
+                <ArchitectureTab project={project} />
+              )}
+              {activeTab === "tech" && <TechTab project={project} />}
+            </div>
+
+            {/* Footer links */}
+            <div className="border-t border-line bg-surface-soft px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex gap-3">
+                {project.links.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-foreground px-4 text-sm font-semibold text-white transition hover:opacity-90 dark:bg-foreground dark:text-background"
+                  >
+                    {link.label === "Repository" ? (
+                      <PortfolioIcon name="github" size={16} weight="fill" />
+                    ) : (
+                      <PortfolioIcon name="globe" size={16} weight="bold" />
+                    )}
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+              <p className="text-xs text-muted">
+                Live hosting paused due to cloud costs — local demo on request.
+              </p>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </AnimatePresence>
   );
 }
@@ -243,30 +265,6 @@ function ArchitectureTab({ project }: { project: Project }) {
   );
 }
 
-function DrawerTechLogo({ item }: { item: string }) {
-  const [error, setError] = useState(false);
-  const svgUrl = getTheSvgUrl(item);
-
-  if (svgUrl && !error) {
-    return (
-      <img
-        src={svgUrl}
-        alt={item}
-        width={14}
-        height={14}
-        onError={() => setError(true)}
-      />
-    );
-  }
-  return (
-    <PortfolioIcon
-      name={getTechIconName(item)}
-      size={14}
-      className="text-accent"
-    />
-  );
-}
-
 function TechTab({ project }: { project: Project }) {
   return (
     <div className="space-y-6">
@@ -280,7 +278,7 @@ function TechTab({ project }: { project: Project }) {
               key={item}
               className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-muted shadow-sm"
             >
-              <DrawerTechLogo item={item} />
+              <TechLogo item={item} size={14} />
               {item}
             </span>
           ))}
@@ -290,13 +288,10 @@ function TechTab({ project }: { project: Project }) {
       <div className="rounded-xl border border-line p-5">
         <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
           <PortfolioIcon name="lightning" size={16} className="text-accent" />
-          Implementation Notes
+          Key Engineering Focus
         </h4>
         <p className="mt-2 text-sm leading-6 text-muted">
-          The project was built adhering to clean software design patterns,
-          isolating domain logic from configuration layers. Fully automated
-          workflows ensure testing runs seamlessly prior to deployment on server
-          environments.
+          {project.architecture[0] ?? project.summary}
         </p>
       </div>
     </div>
@@ -304,6 +299,355 @@ function TechTab({ project }: { project: Project }) {
 }
 
 function renderArchitectureSVG(projectName: string) {
+  if (projectName === "WorkspaceHub") {
+    return (
+      <svg
+        width="500"
+        height="340"
+        viewBox="0 0 500 340"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="max-w-full"
+      >
+        <defs>
+          <marker
+            id="arrow-wh"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)" />
+          </marker>
+        </defs>
+
+        {/* Web Client */}
+        <rect
+          x="10"
+          y="75"
+          width="105"
+          height="64"
+          rx="8"
+          fill="var(--surface)"
+          stroke="var(--line)"
+          strokeWidth="1.5"
+        />
+        <text
+          x="62"
+          y="102"
+          textAnchor="middle"
+          fill="var(--foreground)"
+          fontSize="12"
+          fontWeight="bold"
+          fontFamily="monospace"
+        >
+          Next.js Web
+        </text>
+        <text
+          x="62"
+          y="119"
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="9"
+          fontFamily="sans-serif"
+        >
+          App Router / LiveKit
+        </text>
+
+        {/* Kong Gateway */}
+        <rect
+          x="150"
+          y="72"
+          width="96"
+          height="70"
+          rx="8"
+          fill="var(--surface-soft)"
+          stroke="var(--accent)"
+          strokeWidth="2"
+        />
+        <text
+          x="198"
+          y="102"
+          textAnchor="middle"
+          fill="var(--accent)"
+          fontSize="12"
+          fontWeight="bold"
+          fontFamily="monospace"
+        >
+          Kong Gateway
+        </text>
+        <text
+          x="198"
+          y="118"
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="9"
+          fontFamily="sans-serif"
+        >
+          Auth / Routing
+        </text>
+
+        {/* Client -> Kong */}
+        <path
+          d="M 115 107 L 142 107"
+          stroke="var(--muted)"
+          strokeWidth="1.5"
+          markerEnd="url(#arrow-wh)"
+        />
+
+        {/* Microservices Box */}
+        <rect
+          x="280"
+          y="16"
+          width="208"
+          height="190"
+          rx="12"
+          fill="var(--surface)"
+          stroke="var(--line)"
+          strokeWidth="1.5"
+          strokeDasharray="4 4"
+        />
+        <text
+          x="384"
+          y="33"
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="9"
+          fontWeight="bold"
+          fontFamily="monospace"
+        >
+          POLYGLOT MICROSERVICES
+        </text>
+
+        {/* User Service */}
+        <rect
+          x="294"
+          y="46"
+          width="180"
+          height="36"
+          rx="6"
+          fill="var(--surface-soft)"
+          stroke="var(--line)"
+        />
+        <text
+          x="384"
+          y="63"
+          textAnchor="middle"
+          fill="var(--foreground)"
+          fontSize="10"
+          fontWeight="bold"
+          fontFamily="sans-serif"
+        >
+          User Service (Spring Boot)
+        </text>
+        <text
+          x="384"
+          y="75"
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="8.5"
+          fontFamily="sans-serif"
+        >
+          JWT / OAuth2 / Accounts
+        </text>
+
+        {/* Business Services */}
+        <rect
+          x="294"
+          y="94"
+          width="180"
+          height="42"
+          rx="6"
+          fill="var(--surface-soft)"
+          stroke="var(--line)"
+        />
+        <text
+          x="384"
+          y="112"
+          textAnchor="middle"
+          fill="var(--foreground)"
+          fontSize="10"
+          fontWeight="bold"
+          fontFamily="sans-serif"
+        >
+          Business Services (NestJS)
+        </text>
+        <text
+          x="384"
+          y="126"
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="8.5"
+          fontFamily="sans-serif"
+        >
+          Project / Chat / Docs / Calendar
+        </text>
+
+        {/* AI API & Workers */}
+        <rect
+          x="294"
+          y="148"
+          width="180"
+          height="44"
+          rx="6"
+          fill="var(--surface-soft)"
+          stroke="var(--accent)"
+          strokeWidth="1.2"
+        />
+        <text
+          x="384"
+          y="167"
+          textAnchor="middle"
+          fill="var(--accent)"
+          fontSize="10"
+          fontWeight="bold"
+          fontFamily="sans-serif"
+        >
+          AI API + Python Workers
+        </text>
+        <text
+          x="384"
+          y="181"
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="8.5"
+          fontFamily="sans-serif"
+        >
+          Permission-Aware RAG & Whisper
+        </text>
+
+        {/* Kong -> Services */}
+        <path
+          d="M 246 107 L 280 107"
+          stroke="var(--accent)"
+          strokeWidth="1.5"
+          markerEnd="url(#arrow-wh)"
+        />
+
+        {/* Infrastructure Row */}
+        <rect
+          x="24"
+          y="246"
+          width="136"
+          height="46"
+          rx="8"
+          fill="var(--surface)"
+          stroke="var(--line)"
+          strokeWidth="1.5"
+        />
+        <text
+          x="92"
+          y="266"
+          textAnchor="middle"
+          fill="var(--foreground)"
+          fontSize="10.5"
+          fontWeight="bold"
+          fontFamily="monospace"
+        >
+          PostgreSQL + Qdrant
+        </text>
+        <text
+          x="92"
+          y="280"
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="8.5"
+          fontFamily="sans-serif"
+        >
+          DB-per-Service & Vectors
+        </text>
+
+        <rect
+          x="180"
+          y="246"
+          width="140"
+          height="46"
+          rx="8"
+          fill="var(--surface)"
+          stroke="var(--accent)"
+          strokeWidth="1.5"
+        />
+        <text
+          x="250"
+          y="266"
+          textAnchor="middle"
+          fill="var(--accent)"
+          fontSize="10.5"
+          fontWeight="bold"
+          fontFamily="monospace"
+        >
+          Kafka + Redis
+        </text>
+        <text
+          x="250"
+          y="280"
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="8.5"
+          fontFamily="sans-serif"
+        >
+          Events, Queues & Sync
+        </text>
+
+        <rect
+          x="340"
+          y="246"
+          width="140"
+          height="46"
+          rx="8"
+          fill="var(--surface)"
+          stroke="var(--line)"
+          strokeWidth="1.5"
+        />
+        <text
+          x="410"
+          y="266"
+          textAnchor="middle"
+          fill="var(--foreground)"
+          fontSize="10.5"
+          fontWeight="bold"
+          fontFamily="monospace"
+        >
+          AWS S3 + LiveKit
+        </text>
+        <text
+          x="410"
+          y="280"
+          textAnchor="middle"
+          fill="var(--muted)"
+          fontSize="8.5"
+          fontFamily="sans-serif"
+        >
+          Media Storage & Meetings
+        </text>
+
+        {/* Pipes to Infra */}
+        <path
+          d="M 330 206 L 330 226 L 92 226 L 92 238"
+          stroke="var(--muted)"
+          strokeWidth="1.2"
+          strokeDasharray="3 3"
+          markerEnd="url(#arrow-wh)"
+        />
+        <path
+          d="M 384 206 L 384 226 L 250 226 L 250 238"
+          stroke="var(--muted)"
+          strokeWidth="1.2"
+          strokeDasharray="3 3"
+          markerEnd="url(#arrow-wh)"
+        />
+        <path
+          d="M 410 206 L 410 238"
+          stroke="var(--muted)"
+          strokeWidth="1.2"
+          markerEnd="url(#arrow-wh)"
+        />
+      </svg>
+    );
+  }
+
   if (projectName === "Alpha Cinema") {
     return (
       <svg

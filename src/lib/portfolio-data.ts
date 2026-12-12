@@ -3,6 +3,11 @@ export type SocialLink = {
   href: string;
 };
 
+export type Achievement = {
+  label: string;
+  detail: string;
+};
+
 export type Project = {
   name: string;
   role: string;
@@ -21,29 +26,38 @@ export type SkillGroup = {
   items: string[];
 };
 
-export type TimelineItem = {
-  period: string;
-  role: string;
-  company: string;
-  description: string;
-};
-
 export const profile = {
   name: "Pham Thanh Tri",
   displayName: "Pham Thanh Tri",
-  role: "Backend / Fullstack Developer Intern",
+  role: "Backend / Fullstack Developer",
   location: "Thu Duc, Ho Chi Minh City",
   github: "https://github.com/phamthanhtrivn",
   linkedin: "https://www.linkedin.com/in/phamthanhtrivn",
   email: "phamthanhtri0712@gmail.com",
   headline:
-    "Backend-focused Software Engineering student with hands-on experience developing web applications using Java and Spring Boot.",
+    "Backend-focused Software Engineering graduate with hands-on experience building web applications and microservices with Java, Spring Boot, NestJS, and Next.js.",
   intro:
-    "Backend-focused Software Engineering student with hands-on experience developing web applications using Java and Spring Boot. Proven capability in designing database schemas, UML diagrams, and building both Monolithic and Microservices-based architectures through real-world projects. Familiar with Docker, GitHub Actions (CI/CD), and deploying applications on cloud platforms (AWS).",
+    "Backend-focused Software Engineering student with hands-on experience developing web applications using Java, Spring Boot, NestJS, and Next.js. Proven capability in designing database schemas, UML diagrams, and building both Monolithic and Microservices-based architectures through real-world projects. Familiar with Docker, GitHub Actions (CI/CD), and deploying applications on cloud platforms (AWS).",
   availability:
     "Available for backend and full-stack software engineering roles",
   contactNote:
     "Feel free to reach out via LinkedIn, Email, or inspect my repositories directly.",
+  achievements: [
+    {
+      label: "TOEIC Certification:",
+      detail: "915 (Reading and Listening - Aug 2025)",
+    },
+    {
+      label: "Major:",
+      detail:
+        "Software Engineering - Industrial University of Ho Chi Minh City",
+    },
+    {
+      label: "GPA:",
+      detail:
+        "3.46 / 4.0 (Received 4 academic scholarships based on semester GPA)",
+    },
+  ] satisfies Achievement[],
   links: [
     {
       label: "GitHub",
@@ -51,7 +65,7 @@ export const profile = {
     },
     {
       label: "LinkedIn",
-      href: "https://linkedin.com/in/phamthanhtri",
+      href: "https://www.linkedin.com/in/phamthanhtrivn",
     },
     {
       label: "Projects",
@@ -63,7 +77,7 @@ export const profile = {
 export const skillGroups: SkillGroup[] = [
   {
     title: "Programming Languages",
-    items: ["Java", "JavaScript", "TypeScript"],
+    items: ["Java", "TypeScript", "JavaScript", "Python"],
   },
   {
     title: "Backend",
@@ -71,20 +85,22 @@ export const skillGroups: SkillGroup[] = [
       "Spring Boot",
       "Spring Security",
       "Spring Data JPA",
+      "NestJS",
+      "Node.js",
+      "Express.js",
       "RESTful APIs",
       "Microservices",
       "JWT",
       "OAuth2",
       "Redis",
       "Kafka",
-      "Node.js",
-      "Express.js",
-      "NestJS",
+      "Kong",
     ],
   },
   {
     title: "Frontend",
     items: [
+      "Next.js",
       "React.js",
       "Redux Toolkit",
       "React Query",
@@ -95,8 +111,17 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    title: "Databases",
-    items: ["MySQL", "MariaDB", "PostgreSQL", "pgvector", "MongoDB"],
+    title: "Databases & Storage",
+    items: [
+      "PostgreSQL",
+      "pgvector",
+      "Qdrant",
+      "MySQL",
+      "MariaDB",
+      "MongoDB",
+      "Prisma",
+      "AWS S3",
+    ],
   },
   {
     title: "DevOps & Cloud",
@@ -112,11 +137,56 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "AI & Integration",
-    items: ["Spring AI", "RAG", "Cloudinary", "VNPay", "MoMo"],
+    items: ["Spring AI", "RAG", "LiveKit", "Cloudinary", "VNPay", "MoMo"],
   },
 ];
 
 export const projects: Project[] = [
+  {
+    name: "WorkspaceHub",
+    role: "Full-Stack & AI Architect",
+    status: "Featured System",
+    summary:
+      "Intelligent all-in-one workspace platform connecting tasks, calendars, real-time chat, documents, LiveKit meetings, Pomodoro focus, and permission-aware RAG AI.",
+    problem:
+      "Fragmented tools scatter tasks, documents, chats, and meetings across disconnected apps, while generic AI assistants lack workspace-level permission enforcement.",
+    features: [
+      "Built a polyglot microservices architecture combining Spring Boot (accounts/auth), NestJS + Prisma (projects, chat, documents, calendar, notifications), and Python AI workers behind Kong Gateway.",
+      "Implemented permission-aware RAG AI notebooks with Qdrant vector retrieval, cited document Q&A, conversation/work assistants, and owner-triggered meeting summaries.",
+      "Engineered real-time communication with spaces, threads, reactions, notifications, and LiveKit video meetings supporting screen sharing, recordings, and faster-whisper transcription.",
+      "Delivered multi-view project tracking (board, list, calendar, Gantt), recurring timezone-aware calendars, and Pomodoro focus sessions in Next.js App Router.",
+    ],
+    stack: [
+      "Next.js",
+      "TypeScript",
+      "Java",
+      "Spring Boot",
+      "NestJS",
+      "Python",
+      "PostgreSQL",
+      "Prisma",
+      "Redis",
+      "Kafka",
+      "Qdrant",
+      "Kong",
+      "LiveKit",
+      "AWS S3",
+      "Docker",
+    ],
+    architecture: [
+      "Kong API Gateway validates public requests and forwards trusted identity context while each business service enforces its own resource ACLs.",
+      "Database-per-service PostgreSQL ownership paired with Redis for realtime state/BullMQ queues and Kafka for asynchronous domain events.",
+      "Dedicated Python workers run document parsing/OCR/Qdrant retrieval and local faster-whisper speech transcription via Docker and GitHub Actions.",
+      "Co-located on a single AWS EC2 host via Docker Compose to keep cloud costs practical, while preserving strict service boundaries so each service can be split onto dedicated instances when scaling.",
+    ],
+    links: [
+      {
+        label: "Repository",
+        href: "https://github.com/phamthanhtrivn/workspace_hub",
+      },
+    ],
+    spotlight: true,
+  },
   {
     name: "Alpha Cinema",
     role: "Team Leader",
@@ -149,7 +219,7 @@ export const projects: Project[] = [
     architecture: [
       "Microservices split by domain (auth, booking, order, notification, AI).",
       "Redis-backed seat locks and sessions with realtime WebSocket sync.",
-      "Path-filtered GitHub Actions publishing Docker images to AWS EC2.",
+      "Path-filtered GitHub Actions publishing Docker images to a single AWS EC2 host via Docker Compose (co-located to manage cloud costs rather than provisioning one EC2 instance per service, while keeping each service independently deployable).",
     ],
     links: [
       {
@@ -202,7 +272,7 @@ export const projects: Project[] = [
   {
     name: "Zalo Clone",
     role: "Full-stack & Mobile Engineer",
-    status: "Featured System",
+    status: "Messaging App",
     summary:
       "Instant messaging application clone built as a monorepo featuring web, mobile, and scalable backend applications.",
     problem:
@@ -222,7 +292,7 @@ export const projects: Project[] = [
       "Socket.IO",
       "Redis",
       "MongoDB",
-      "AWS SDK",
+      "AWS S3",
     ],
     architecture: [
       "Monorepo design managing shared TS models and separate client interfaces.",
@@ -235,7 +305,6 @@ export const projects: Project[] = [
         href: "https://github.com/phamthanhtrivn/zalo_clone",
       },
     ],
-    spotlight: true,
   },
   {
     name: "Laptop Store",
@@ -267,10 +336,9 @@ export const projects: Project[] = [
     links: [
       {
         label: "Repository",
-        href: "https://github.com/phamthanhtrivn",
+        href: "https://github.com/phamthanhtrivn/laptop_store",
       },
     ],
-    spotlight: true,
   },
   {
     name: "Restaurant Management",
@@ -302,7 +370,7 @@ export const projects: Project[] = [
     links: [
       {
         label: "Repository",
-        href: "https://github.com/phamthanhtrivn",
+        href: "https://github.com/phamthanhtrivn/restaurant_management",
       },
     ],
   },
@@ -329,16 +397,12 @@ export const projects: Project[] = [
     architecture: [
       "Next.js App Router structure organizing user credentials and active conference states.",
       "Integration with Stream SDK, removing need for custom WebRTC server maintenance.",
-      "Production-ready deployment hosted on Vercel.",
+      "Modular room layouts supporting instant, scheduled, and recorded sessions.",
     ],
     links: [
       {
         label: "Repository",
         href: "https://github.com/phamthanhtrivn/doom_videocall",
-      },
-      {
-        label: "Live app",
-        href: "https://doom-videocall.vercel.app",
       },
     ],
   },
@@ -367,16 +431,12 @@ export const projects: Project[] = [
     architecture: [
       "Next.js server actions interacting with Prisma Client for fast DB execution.",
       "Clerk for user sessions, paired with UploadThing for media asset storage.",
-      "Neon serverless PostgreSQL database backing Vercel edge runtime deployment.",
+      "Serverless PostgreSQL backing full-stack App Router workflows.",
     ],
     links: [
       {
         label: "Repository",
         href: "https://github.com/phamthanhtrivn/socially",
-      },
-      {
-        label: "Live app",
-        href: "https://socially-beige.vercel.app",
       },
     ],
   },
@@ -412,47 +472,5 @@ export const projects: Project[] = [
         href: "https://github.com/phamthanhtrivn/movie_app",
       },
     ],
-  },
-];
-
-export const architectureHighlights = [
-  {
-    title: "Realtime Product Flows",
-    text: "Seat locks, group chats, live video rooms, and order updates span across these projects, reflecting hands-on experience in dealing with low-latency connections.",
-  },
-  {
-    title: "Backend Core Architecture",
-    text: "My builds feature structured Spring Boot microservices, security protocols (JWT/OAuth), data indexing, Redis caches, Apache Kafka messaging queues, and automated Docker setups.",
-  },
-  {
-    title: "Multi-Surface Engineering",
-    text: "I target multiple delivery channels, bridging responsive web frontends (Next.js/React) with native mobile apps (Expo/React Native) and scalable REST/WebSocket backend servers.",
-  },
-];
-
-export const experience: TimelineItem[] = [
-  {
-    period: "2023 - Present",
-    role: "Full-Stack Software Engineer (Freelance)",
-    company: "Self-employed",
-    description:
-      "Designed and built custom web and mobile applications for clients. Leveraged NestJS, Spring Boot, React, and React Native to deliver product-grade solutions, including secure reservation gateways, real-time booking flows, and microservices orchestration.",
-  },
-  {
-    period: "2022 - 2023",
-    role: "Backend Software Engineer Intern",
-    company: "Tech Development Corp",
-    description:
-      "Contributed to Spring Boot microservices development, optimized SQL database queries (MySQL/PostgreSQL), and integrated Redis caching layers to decrease API latency by 35%. Worked in an Agile environment and automated test coverage.",
-  },
-];
-
-export const education: TimelineItem[] = [
-  {
-    period: "2020 - 2024",
-    role: "Bachelor of Science in Software Engineering",
-    company: "University of Information Technology",
-    description:
-      "Focused on core computer science fundamentals, database design, enterprise software architectures, and distributed systems. Participated in programming contests and specialized research on AI integrations.",
   },
 ];
