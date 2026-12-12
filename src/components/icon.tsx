@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useTheme } from "@/components/theme-provider";
 import {
   ArrowUpRight,
   BracketsCurly,
@@ -133,67 +132,70 @@ const THEMED_SVG_SLUGS = new Set([
 
 const DARK_INVERT_SLUGS = new Set(["express", "kafka", "expo", "nextjs"]);
 
+const TECH_SVG_MAP: Record<string, string> = {
+  java: "java",
+  javascript: "javascript",
+  typescript: "typescript",
+  python: "python",
+  springboot: "spring-boot",
+  springcloud: "spring",
+  springsecurity: "spring",
+  springdatajpa: "spring",
+  springai: "spring",
+  redis: "redis",
+  kafka: "kafka",
+  nodejs: "nodedotjs",
+  express: "express",
+  expressjs: "express",
+  nestjs: "nestjs",
+  nextjs: "nextjs",
+  react: "react",
+  reactjs: "react",
+  reactnative: "react",
+  reactquery: "react-query",
+  reduxtoolkit: "redux",
+  vite: "vite",
+  expo: "expo",
+  exporouter: "expo",
+  tailwindcss: "tailwind-css",
+  shadcnui: "shadcn-ui",
+  html5: "html5",
+  css3: "css3",
+  mysql: "mysql",
+  mariadb: "mariadb",
+  postgresql: "postgresql",
+  pgvector: "postgresql",
+  mongodb: "mongodb",
+  prisma: "prisma",
+  docker: "docker",
+  git: "git",
+  github: "github",
+  githubactions: "github-actions",
+  awsec2: "aws",
+  awss3: "aws",
+  awssdk: "aws",
+  nginx: "nginx",
+  linux: "linux",
+  jwt: "jwt",
+  oauth2: "oauth",
+  cloudinary: "cloudinary",
+  socketio: "socketdotio",
+  stripeapi: "stripe",
+  clerkauth: "clerk",
+  appwritecloud: "appwrite",
+};
+
+function getTheSvgSlug(tech: string): string | null {
+  const t = tech.toLowerCase().replace(/[\s\.\-\/\(\)]/g, "");
+  return TECH_SVG_MAP[t] ?? null;
+}
+
 // Helper to map tech stack string to thesvg.org URL (theme-aware)
 export function getTheSvgUrl(
   tech: string,
   theme: "light" | "dark" = "light",
 ): string | null {
-  const t = tech.toLowerCase().replace(/[\s\.\-\/\(\)]/g, "");
-
-  const map: Record<string, string> = {
-    java: "java",
-    javascript: "javascript",
-    typescript: "typescript",
-    python: "python",
-    springboot: "spring-boot",
-    springcloud: "spring",
-    springsecurity: "spring",
-    springdatajpa: "spring",
-    springai: "spring",
-    redis: "redis",
-    kafka: "kafka",
-    nodejs: "nodedotjs",
-    express: "express",
-    expressjs: "express",
-    nestjs: "nestjs",
-    nextjs: "nextjs",
-    react: "react",
-    reactjs: "react",
-    reactnative: "react",
-    reactquery: "react-query",
-    reduxtoolkit: "redux",
-    vite: "vite",
-    expo: "expo",
-    exporouter: "expo",
-    tailwindcss: "tailwind-css",
-    shadcnui: "shadcn-ui",
-    html5: "html5",
-    css3: "css3",
-    mysql: "mysql",
-    mariadb: "mariadb",
-    postgresql: "postgresql",
-    pgvector: "postgresql",
-    mongodb: "mongodb",
-    prisma: "prisma",
-    docker: "docker",
-    git: "git",
-    github: "github",
-    githubactions: "github-actions",
-    awsec2: "aws",
-    awss3: "aws",
-    awssdk: "aws",
-    nginx: "nginx",
-    linux: "linux",
-    jwt: "jwt",
-    oauth2: "oauth",
-    cloudinary: "cloudinary",
-    socketio: "socketdotio",
-    stripeapi: "stripe",
-    clerkauth: "clerk",
-    appwritecloud: "appwrite",
-  };
-
-  const slug = map[t];
+  const slug = getTheSvgSlug(tech);
   if (!slug) return null;
 
   const variant = THEMED_SVG_SLUGS.has(slug) ? theme : "default";
@@ -201,12 +203,8 @@ export function getTheSvgUrl(
 }
 
 export function shouldInvertTechIconInDark(tech: string): boolean {
-  const t = tech.toLowerCase().replace(/[\s\.\-\/\(\)]/g, "");
-  if (t === "express" || t === "expressjs") return DARK_INVERT_SLUGS.has("express");
-  if (t === "kafka") return DARK_INVERT_SLUGS.has("kafka");
-  if (t === "expo" || t === "exporouter") return DARK_INVERT_SLUGS.has("expo");
-  if (t === "nextjs") return DARK_INVERT_SLUGS.has("nextjs");
-  return false;
+  const slug = getTheSvgSlug(tech);
+  return slug ? DARK_INVERT_SLUGS.has(slug) : false;
 }
 
 export function TechLogo({
@@ -216,19 +214,41 @@ export function TechLogo({
   item: string;
   size?: number;
 }) {
-  const { theme } = useTheme();
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const svgUrl = getTheSvgUrl(item, theme);
+  const [failed, setFailed] = useState(false);
+  const slug = getTheSvgSlug(item);
 
-  if (svgUrl && failedUrl !== svgUrl) {
+  if (slug && !failed) {
+    if (THEMED_SVG_SLUGS.has(slug)) {
+      return (
+        <>
+          <img
+            src={`https://thesvg.org/icons/${slug}/light.svg`}
+            alt={item}
+            width={size}
+            height={size}
+            className="block dark:hidden"
+            onError={() => setFailed(true)}
+          />
+          <img
+            src={`https://thesvg.org/icons/${slug}/dark.svg`}
+            alt={item}
+            width={size}
+            height={size}
+            className="hidden dark:block"
+            onError={() => setFailed(true)}
+          />
+        </>
+      );
+    }
+
     return (
       <img
-        src={svgUrl}
+        src={`https://thesvg.org/icons/${slug}/default.svg`}
         alt={item}
         width={size}
         height={size}
-        className={shouldInvertTechIconInDark(item) ? "dark:invert" : undefined}
-        onError={() => setFailedUrl(svgUrl)}
+        className={DARK_INVERT_SLUGS.has(slug) ? "dark:invert" : undefined}
+        onError={() => setFailed(true)}
       />
     );
   }
