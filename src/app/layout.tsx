@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Fira_Code } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
+import { profile } from "@/lib/portfolio-data";
 import "./globals.css";
 
 const sansFont = Plus_Jakarta_Sans({
@@ -15,41 +16,65 @@ const monoFont = Fira_Code({
   weight: ["400", "500", "600", "700"],
 });
 
+const siteUrl = "https://phamthanhtrivn.vercel.app";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://phamthanhtrivn.vercel.app"),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Pham Thanh Tri - Backend / Full-Stack Developer",
+    default: "Pham Thanh Tri — Backend & Full-Stack Developer",
     template: "%s | Pham Thanh Tri",
   },
   description:
-    "Backend and full-stack developer portfolio for Pham Thanh Tri, featuring product-grade systems with Spring Boot, NestJS, React, Next.js, realtime workflows, databases, Docker, and CI/CD.",
+    "Portfolio of Pham Thanh Tri, a Backend & Full-Stack Software Engineer in Ho Chi Minh City building microservices, realtime systems, and RAG AI platforms with Java, Spring Boot, NestJS, Next.js, PostgreSQL, Redis, Kafka, Docker, and AWS.",
   keywords: [
     "Pham Thanh Tri",
+    "phamthanhtrivn",
     "Backend Developer",
     "Full-Stack Developer",
+    "Software Engineer Vietnam",
+    "Java",
     "Spring Boot",
     "NestJS",
-    "React",
     "Next.js",
+    "React",
     "TypeScript",
+    "Microservices",
+    "PostgreSQL",
+    "Redis",
+    "Kafka",
+    "RAG AI",
     "Docker",
+    "AWS",
+    "WorkspaceHub",
   ],
-  authors: [
-    { name: "Pham Thanh Tri", url: "https://github.com/phamthanhtrivn" },
-  ],
-  creator: "Pham Thanh Tri",
+  authors: [{ name: profile.name, url: profile.github }],
+  creator: profile.name,
+  publisher: profile.name,
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
-    title: "Pham Thanh Tri - Backend / Full-Stack Developer",
+    title: "Pham Thanh Tri — Backend & Full-Stack Developer",
     description:
-      "Product-focused backend and full-stack portfolio covering microservices, realtime systems, payments, databases, Docker, CI/CD, web, and mobile.",
-    url: "https://phamthanhtrivn.vercel.app",
+      "Backend & Full-Stack portfolio featuring WorkspaceHub, Alpha Cinema, and HotelLink — microservices, realtime systems, payments, RAG AI, Docker, and CI/CD.",
+    url: siteUrl,
     siteName: "Pham Thanh Tri Portfolio",
     images: [
       {
-        url: "https://res.cloudinary.com/dcwauocnz/image/upload/v1781706758/avatar_sgqnrx.jpg",
-        width: 460,
-        height: 460,
-        alt: "Pham Thanh Tri avatar",
+        url: "/avatar.jpg",
+        width: 819,
+        height: 1024,
+        alt: "Pham Thanh Tri portrait",
       },
     ],
     locale: "en_US",
@@ -57,18 +82,53 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pham Thanh Tri - Backend / Full-Stack Developer",
+    title: "Pham Thanh Tri — Backend & Full-Stack Developer",
     description:
-      "Backend and full-stack portfolio featuring Spring Boot, NestJS, React, Next.js, realtime systems, databases, and deployment pipelines.",
-    images: [
-      "https://res.cloudinary.com/dcwauocnz/image/upload/v1781706758/avatar_sgqnrx.jpg",
-    ],
+      "Backend & Full-Stack portfolio featuring Java, Spring Boot, NestJS, Next.js, microservices, realtime systems, and RAG AI.",
+    images: ["/avatar.jpg"],
   },
   icons: {
     icon: "/avatar.jpg",
     shortcut: "/avatar.jpg",
     apple: "/avatar.jpg",
   },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  alternateName: "phamthanhtrivn",
+  url: siteUrl,
+  image: `${siteUrl}/avatar.jpg`,
+  jobTitle: profile.role,
+  description: profile.headline,
+  email: `mailto:${profile.email}`,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Thu Duc, Ho Chi Minh City",
+    addressCountry: "VN",
+  },
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "Industrial University of Ho Chi Minh City",
+  },
+  sameAs: [profile.github, profile.linkedin],
+  knowsAbout: [
+    "Java",
+    "Spring Boot",
+    "NestJS",
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Microservices",
+    "PostgreSQL",
+    "Redis",
+    "Apache Kafka",
+    "RAG AI",
+    "Docker",
+    "AWS",
+  ],
 };
 
 export default function RootLayout({
@@ -82,6 +142,17 @@ export default function RootLayout({
       className={`${sansFont.variable} ${monoFont.variable} scroll-smooth antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"){document.documentElement.classList.add("dark");}}catch(e){}})();`,
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
